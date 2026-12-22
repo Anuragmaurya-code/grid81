@@ -18,8 +18,13 @@ class Board extends Model {
   };
   SharedPreferences prefs;
 
+  SharedPreferences settings;
+  boolean demo;
+
   Board(Context c) {
-    prefs = c.getSharedPreferences("nine", 0);
+    settings = c.getSharedPreferences("display", 0);
+    demo = settings.getBoolean("demo", false);
+    prefs = c.getSharedPreferences(demo ? "example" : "nine", 0);
     for (int i = 0; i < 81; i++) {
       label[i] = prefs.getString("l" + i, "");
       goal[i] = prefs.getInt("g" + i, 1);
@@ -27,17 +32,27 @@ class Board extends Model {
       flags[i] = prefs.getInt("f" + i, head(i) ? 3 : 1);
       color[i] = prefs.getInt("c" + i, i / 9);
     }
+    if (demo && !prefs.getBoolean("ready", false)) {
+      Demo.fill(this);
+      SharedPreferences.Editor e = prefs.edit();
+      for (int i = 0; i < 81; i++) write(e, i);
+      e.putBoolean("ready", true).apply();
+    }
   }
 
   void save(int k) {
-    prefs
-        .edit()
+    SharedPreferences.Editor editor = prefs.edit();
+    write(editor, k);
+    editor.apply();
+  }
+
+  void write(SharedPreferences.Editor editor, int k) {
+    editor
         .putString("l" + k, label[k])
         .putInt("g" + k, goal[k])
         .putInt("n" + k, count[k])
         .putInt("f" + k, flags[k])
-        .putInt("c" + k, color[k])
-        .apply();
+        .putInt("c" + k, color[k]);
   }
 
   void step(int k, int delta) {
@@ -52,7 +67,8 @@ class Board extends Model {
   }
 
   void draw(Canvas canvas, int w, int h, int selected) {
-    canvas.drawColor(Color.BLACK);
+    if (selected < 0) canvas.drawColor(Color.BLACK);
+    int transparency = selected < 0 ? 0 : settings.getInt("transparency", 0);
     float a = w / 9f, b = h / 9f;
     TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     for (int i = 0; i < 81; i++) {
@@ -61,7 +77,7 @@ class Board extends Model {
       int tone = accent(k);
       canvas.save();
       canvas.translate(a * c, b * r);
-      float x = a * .023f, gap = a * .053f, rad = a * .115f;
+      float x = a * .023f, gap = a * .084f, rad = a * .115f;
       RectF box =
           new RectF(
               c % 3 == 0 ? gap : x,
@@ -69,6 +85,17 @@ class Board extends Model {
               a - (c % 3 == 2 ? gap : x),
               b - (r % 3 == 2 ? gap : x));
       p.setColor(title ? tone : done ? 0xff16372f : empty ? 0xff101416 : 0xff1c2328);
+      if (!title) p.setAlpha(255 - transparency * (empty ? 165 : 100) / 100);
+      if (k == 40) {
+        RectF halo = new RectF(box);
+        halo.inset(-x, -x);
+        p.setColor(0xffffefae);
+        canvas.drawRoundRect(halo, rad * 1.6f, rad * 1.6f, p);
+        p.setColor(0xff141d21);
+        canvas.drawRoundRect(box, rad * 1.45f, rad * 1.45f, p);
+        box.inset(x * 1.6f, x * 1.6f);
+        p.setColor(tone);
+      }
       canvas.drawRoundRect(box, rad, rad, p);
       if (selected == i) {
         p.setStyle(Paint.Style.STROKE);
@@ -110,10 +137,10 @@ class Board extends Model {
           bottom -= p.getTextSize() * 1.22f;
         }
       }
-      p.setColor(title ? 0xff10191f : empty ? 0xff465259 : done ? tone : 0xffeef4f6);
+      p.setColor(title ? 0xff10191f : empty ? 0xff778489 : done ? tone : 0xffeef4f6);
       p.setTextAlign(Paint.Align.LEFT);
-      float avail = bottom - a * .09f;
-      int width = (int) (a * .82f);
+      float avail = Math.max(a * .13f, bottom - a * .09f);
+      int width = Math.max(1, (int) (a * (k == 40 ? .79f : .815f)));
       p.setTextSize(Math.min(a * (empty && !title ? .34f : .239f), avail * .78f));
       StaticLayout s;
       do {

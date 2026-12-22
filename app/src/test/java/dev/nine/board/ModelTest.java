@@ -29,4 +29,26 @@ public class ModelTest extends Model {
     assert ratio(40) == 1;
     System.out.println("Mapping, bounds, aggregation and completion passed");
   }
+
+  @org.junit.Test
+  public void demoIsCompleteAndIndependent() {
+    Arrays.fill(label, "");
+    Arrays.fill(goal, 1);
+    Demo.fill(this);
+    int tasks = 0;
+    for (int i = 0; i < 81; i++) {
+      int k = key(i);
+      org.junit.Assert.assertFalse(label[k].isEmpty());
+      if (!head(k)) {
+        tasks++;
+        org.junit.Assert.assertTrue(count[k] >= 0 && count[k] <= goal[k]);
+      }
+    }
+    org.junit.Assert.assertEquals(64, tasks);
+    double previous = ratio(40);
+    count[0]++;
+    org.junit.Assert.assertEquals(previous + 0.1 / 64, ratio(40), 0.000001);
+    Model other = new Model();
+    org.junit.Assert.assertNull(other.label[40]);
+  }
 }

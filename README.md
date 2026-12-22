@@ -1,6 +1,6 @@
-# Grid81 · Nine Goals
+# Grid81
 
-A resizable Android home screen widget that puts one goal, eight focus areas and up to 64 actions on a single Mandalart board. The app appears as **Nine Goals** in your launcher.
+A resizable Android home screen widget that puts one goal, eight focus areas and up to 64 actions on a single Mandalart board. The app appears as **Grid81** in your launcher.
 
 ![Example board showing a 10K running goal, its eight focus areas and individual progress bars](docs/board.svg)
 
@@ -8,12 +8,14 @@ A resizable Android home screen widget that puts one goal, eight focus areas and
 
 ## Try it
  
-[Download the signed 1.0 preview APK](https://github.com/Anuragmaurya-code/grid81/raw/main/downloads/NineGoals.apk) · [SHA-256](downloads/SHA256SUMS)
+[Download the signed 1.1 preview APK](https://github.com/Anuragmaurya-code/grid81/raw/main/downloads/Grid81.apk) · [SHA-256](downloads/SHA256SUMS)
 
-1. Install a build and open **Nine Goals**. Tap the gold centre to name your goal.
+1. Install a build and open **Grid81**. Tap the gold centre to name your goal.
 2. Name the eight surrounding areas. Each name also appears in the middle of its outer block.
 3. Tap a task to set a target. Use 1 for a checkbox, or a larger number for a counter. Choose a colour and toggle the bar, percentage and counts separately.
-4. On your launcher, open **Widgets → Nine Goals**, place the widget and expand it. Tap a cell, then use **− / +** below the grid. Tap **Edit** to change details.
+4. On your launcher, open **Widgets → Grid81**, place the widget and expand it. Tap a cell, then use **− / +** below the grid. Tap **Edit** to change details.
+
+**Try demo** switches the app and all widgets to an editable backend engineering example. Tap **My board** to return. Demo edits are stored separately. Select **Widget** to adjust background transparency. Overall progress appears above the grid.
 
 The board is shared across widget instances. Data lives in app-private preferences. There is no cloud sync or export. Clearing storage or uninstalling erases the board. Use short labels for small screens. The diagram above uses sample data.
 
