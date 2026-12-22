@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    if: github.repository == 'Anuragmaurya-code/grid81' && github.event.before == '370d1882542298117c26ec93539da792222aebcd'
+    if: github.repository == 'Anuragmaurya-code/grid81' && github.event.before == '088029e66ab4f08dfb6e66a2c1070a6b6f21ac00'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           apk=Grid81-1.1.1.apk
-          gh api "repos/$GH_REPO/contents/downloads/Grid81.apk?ref=$SOURCE" -H "Accept: application/vnd.github.raw+json" > "$apk"
+          gh api "repos/$GH_REPO/contents/downloads/Grid81.apk?ref=$SOURCE" --jq '.content' | base64 --decode > "$apk"
           echo "6b850238227d351ad295ed5e5c7f6424602d642dfd5ff82eb6bad448acfb7269  $apk" > SHA256SUMS
           sha256sum -c SHA256SUMS
           cat > notes.md <<'NOTES'
