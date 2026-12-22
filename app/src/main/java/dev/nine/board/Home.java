@@ -290,15 +290,27 @@ public class Home extends Activity {
     int[] choice = {d.color[k]};
     for (int j = 0; j < 9; j++) {
       final int index = j;
-      TextView dot = text(j == choice[0] ? "✓" : "", 16, Color.BLACK);
+      // Keep the whole slot tappable and draw an exact circle inside it.
+      TextView dot =
+          new TextView(this) {
+            final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+            @Override
+            protected void onDraw(Canvas canvas) {
+              fill.setColor(Board.tones[index]);
+              float radius = CellFit.radius(getWidth(), getHeight(), dp(30), dp(4));
+              canvas.drawCircle(getWidth() / 2f, getHeight() / 2f, radius, fill);
+              super.onDraw(canvas);
+            }
+          };
+      dot.setText(j == choice[0] ? "✓" : "");
       dot.setGravity(Gravity.CENTER);
-      GradientDrawable bg = new GradientDrawable();
-      bg.setShape(GradientDrawable.OVAL);
-      bg.setColor(Board.tones[j]);
-      dot.setBackground(bg);
+      dot.setTextColor(Color.BLACK);
+      dot.setIncludeFontPadding(false);
+      dot.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16);
+      dot.setContentDescription("Colour " + (index + 1));
       dot.setPadding(0, 0, 0, 0);
-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(30), 1);
-      lp.setMargins(dp(1), dp(4), dp(1), dp(4));
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1);
       palette.addView(dot, lp);
       dot.setOnClickListener(
           v -> {

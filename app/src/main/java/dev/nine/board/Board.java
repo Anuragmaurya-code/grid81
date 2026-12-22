@@ -140,24 +140,44 @@ class Board extends Model {
       p.setColor(title ? 0xff10191f : empty ? 0xff778489 : done ? tone : 0xffeef4f6);
       p.setTextAlign(Paint.Align.LEFT);
       float avail = Math.max(a * .13f, bottom - a * .09f);
-      int width = Math.max(1, (int) (a * (k == 40 ? .79f : .815f)));
-      p.setTextSize(Math.min(a * (empty && !title ? .34f : .239f), avail * .78f));
+      int width = Math.max(1, (int) (box.width() - a * .045f));
+      String labelText = name(k).trim();
+      float preferred = Math.min(a * (empty && !title ? .34f : .239f), avail * .78f);
+      float minimum = Math.min(preferred, a * .145f);
+      p.setTextSize(preferred);
+      float widest = 0;
+      for (String word : labelText.split("\\s+")) widest = Math.max(widest, p.measureText(word));
+      float size = CellFit.fit(preferred, minimum, width * .97f, widest);
       StaticLayout s;
-      do {
-        s =
-            StaticLayout.Builder.obtain(name(k), 0, name(k).length(), p, width)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setIncludePad(false)
-                .setMaxLines(3)
-                .setEllipsize(TextUtils.TruncateAt.END)
-                .build();
-        if ((s.getHeight() <= avail && s.getEllipsisCount(s.getLineCount() - 1) == 0)
-            || p.getTextSize() <= a * .175f) break;
-        p.setTextSize(p.getTextSize() * .9f);
-      } while (true);
+      while (true) {
+        p.setTextSize(size);
+        s = layout(labelText, p, width, 3);
+        boolean fits = s.getHeight() <= avail;
+        for (int line = 0; line < s.getLineCount(); line++) {
+          if (s.getEllipsisCount(line) > 0 || !CellFit.wordBoundary(labelText, s.getLineEnd(line)))
+            fits = false;
+        }
+        if (fits) break;
+        if (size <= minimum) {
+          // Preserve the full value in the editor, even if the grid needs an ellipsis.
+          s = layout(labelText, p, width, 1);
+          break;
+        }
+        size = Math.max(minimum, size * .95f);
+      }
       canvas.translate((a - width) / 2, (bottom + a * .09f - s.getHeight()) / 2);
       s.draw(canvas);
       canvas.restore();
     }
+  }
+
+  private static StaticLayout layout(String label, TextPaint paint, int width, int lines) {
+    return StaticLayout.Builder.obtain(label, 0, label.length(), paint, width)
+        .setAlignment(Layout.Alignment.ALIGN_CENTER)
+        .setIncludePad(false)
+        .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+        .setMaxLines(lines)
+        .setEllipsize(TextUtils.TruncateAt.END)
+        .build();
   }
 }

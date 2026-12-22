@@ -8,7 +8,7 @@ A resizable Android home screen widget that puts one goal, eight focus areas and
 
 ## Try it
  
-[Download the signed 1.1 preview APK](https://github.com/Anuragmaurya-code/grid81/raw/main/downloads/Grid81.apk) · [SHA-256](downloads/SHA256SUMS)
+[Download the signed 1.1.1 preview APK](https://github.com/Anuragmaurya-code/grid81/raw/main/downloads/Grid81.apk) · [SHA-256](downloads/SHA256SUMS)
 
 1. Install a build and open **Grid81**. Tap the gold centre to name your goal.
 2. Name the eight surrounding areas. Each name also appears in the middle of its outer block.
