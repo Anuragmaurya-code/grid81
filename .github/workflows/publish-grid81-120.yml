@@ -1,0 +1,48 @@
+name: Publish Grid81 1.2.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-grid81-120.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Anuragmaurya-code/grid81' && github.event.before == '77d5276d2d79a45518fa924510fed8caaf471389'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify files and publish Grid81 v1.2.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE: 77d5276d2d79a45518fa924510fed8caaf471389
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Grid81-1.2.0.apk
+          csv=Grid81-template.csv
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$SOURCE" --jq '.content' | base64 --decode > "$apk"
+          gh api "repos/$GH_REPO/contents/docs/$csv?ref=$SOURCE" --jq '.content' | base64 --decode > "$csv"
+          echo "b3d78b7a3d165d29d796bda97558f995c17ffb0a61ce363c5de48ae77bb26b29  $apk" > SHA256SUMS
+          echo "542efe5b6f50fd3e6fdf60d24646c6b50b0af24c62e06c6920fc38e48c84feb1  $csv" >> SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cat > notes.md <<'NOTES'
+          **Upgrading from v1.1.1? Keep the old app installed.** The original signing key is unavailable, so Grid81 1.2 installs separately as `dev.nine.grid81`. It cannot read your old board. Recreate your tasks in the new app or fill in the CSV template using the old app as a reference. Add the Grid81 1.2 widget separately.
+
+          ## New in Files
+          - Save a JSON backup or export editable CSV for the active board. Both preserve task names, counts, targets, colours and display toggles.
+          - Preview incoming cells and conflicts. **Fill empty cells** skips occupied positions. **Replace entire board** needs a second confirmation and clears missing cells.
+          - Restore the previous board from the latest pre-import recovery copy.
+          - Demo and personal boards remain separate. No added permissions.
+
+          ## Get started
+          Install **Grid81-1.2.0.apk** on Android 8 or later. Open **Files** to export a board or import a Grid81 file. Keep exports private. See the [CSV guide](https://github.com/Anuragmaurya-code/grid81/tree/v1.2.0#import-and-export) for column definitions.
+
+          Download both assets and SHA256SUMS to the same folder and run `sha256sum -c SHA256SUMS` to verify them.
+          NOTES
+          gh release create v1.2.0 "$apk" "$csv" SHA256SUMS --target "$SOURCE" --title "Grid81 v1.2.0 — JSON backups and CSV import/export" --notes-file notes.md --latest
+          gh release view v1.2.0 --json url,isDraft,isPrerelease,assets
+          mkdir verify
+          gh release download v1.2.0 --dir verify
+          cmp SHA256SUMS verify/SHA256SUMS
+          cd verify && sha256sum -c SHA256SUMS
