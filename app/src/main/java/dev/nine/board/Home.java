@@ -11,6 +11,15 @@ import android.widget.*;
 
 public class Home extends Activity {
   Board d;
+  final Transfer transfer = new Transfer(this);
+
+  @Override
+  protected void onActivityResult(int request, int result, Intent data) {
+    super.onActivityResult(request, result, data);
+    if (result == RESULT_OK && data != null && data.getData() != null)
+      transfer.receive(request, data.getData());
+  }
+
   View grid;
   TextView title, summary, mode;
   ProgressBar overall;
@@ -71,6 +80,11 @@ public class Home extends Activity {
     look.setPadding(dp(8), 0, dp(8), 0);
     look.setOnClickListener(v -> appearance());
     tools.addView(look);
+    TextView files = action("Files", false);
+    files.setMinWidth(dp(48));
+    files.setContentDescription("Files, import and export");
+    files.setOnClickListener(v -> transfer.menu());
+    tools.addView(files);
     root.addView(tools);
     title = text("", 25, Color.WHITE);
     title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -114,10 +128,11 @@ public class Home extends Activity {
                         + "Set a target of 1 for a checkbox. Other tasks track a count. Areas"
                         + " average their named tasks. Your goal averages areas with tasks. Blank"
                         + " tasks are ignored.\n\n"
-                        + "Home screen → Widgets → Grid81. Drag to an empty page and stretch"
-                        + " the edges. Tap a cell, then use − or + below the grid. Tap Edit to"
-                        + " change details.\n\n"
-                        + "Data stays on this device. Uninstalling clears it.")
+                        + "Home screen → Widgets → Grid81. Drag to an empty page and stretch the"
+                        + " edges. Tap a cell, then use − or + below the grid. Tap Edit to change"
+                        + " details.\n\n"
+                        + "Use Files to export before uninstalling. Uninstalling clears the local"
+                        + " boards.")
                 .setPositiveButton("Got it", null)
                 .show());
     root.addView(help);
@@ -352,7 +367,7 @@ public class Home extends Activity {
     save.setOnClickListener(
         v -> {
           String label = name.getText().toString().trim();
-          if (label.isEmpty()) {
+          if (label.isEmpty() || label.matches("(?s).*\\p{Cntrl}.*")) {
             name.setError("Enter a name");
             return;
           }
